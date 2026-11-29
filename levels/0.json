@@ -1,0 +1,87 @@
+[
+    {
+        "name": "Unnamed Element",
+        "width": 50,
+        "height": 600,
+        "x": 650,
+        "y": 300,
+        "color": "rgba(50, 50, 50, 1)",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null
+    },
+    {
+        "name": "Unnamed Element 1",
+        "width": 700,
+        "height": 50,
+        "x": 700,
+        "y": 850,
+        "color": "#323232",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null,
+        "rotation": 10
+    },
+    {
+        "name": "Unnamed Element 2",
+        "width": 50,
+        "height": 600,
+        "x": 1400,
+        "y": 300,
+        "color": "#323232",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null
+    },
+    {
+        "name": "Unnamed Element 3",
+        "width": 50,
+        "height": 50,
+        "x": 750,
+        "y": 600,
+        "color": "#c8c8c8",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null
+    },
+    {
+        "name": "Unnamed Element 3.5",
+        "width": 50,
+        "height": 50,
+        "x": 850,
+        "y": 600,
+        "color": "#c8c8c8",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null
+    },
+    {
+        "name": "Unnamed Element 4",
+        "width": 50,
+        "height": 50,
+        "x": 1050,
+        "y": 400,
+        "color": "rgba(0, 255, 0, 1)",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null
+    },
+    {
+        "name": "Unnamed Element 5",
+        "width": 50,
+        "height": 50,
+        "x": 1050,
+        "y": 800,
+        "color": "rgba(0, 0, 255, 1)",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null
+    }
+]

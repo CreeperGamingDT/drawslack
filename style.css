@@ -1,0 +1,32 @@
+body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #111;
+        justify-content: center;
+        display: flex;
+        width: 100vw;
+        height: 100vh;
+}
+
+.game {
+        display: block;
+        object-fit: contain;
+        aspect-ratio: 1/1;
+        background-color: black;
+        border: 3px solid #333;
+        border-radius: 10px;
+}
+canvas {
+        position:relative;
+        /*image-rendering: pixelated; /* remove anti-aliasing */
+        width:100%;
+        height:100%;
+}
+
+#ui {
+        position:relative;
+        width:calc(100% - 8px);
+        height:calc(100% - 8px);
+        top:calc(-100% - 8px) ;
+
+}
