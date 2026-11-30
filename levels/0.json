@@ -1,6 +1,6 @@
 [
     {
-        "name": "Unnamed Element",
+        "name": "Wall",
         "width": 50,
         "height": 600,
         "x": 650,
@@ -12,11 +12,11 @@
         "imageName": null
     },
     {
-        "name": "Unnamed Element 1",
-        "width": 700,
+        "name": "Wall 1",
+        "width": 350,
         "height": 50,
         "x": 700,
-        "y": 850,
+        "y": 870,
         "color": "#323232",
         "alpha": 1,
         "shape": "rect",
@@ -25,7 +25,19 @@
         "rotation": 10
     },
     {
-        "name": "Unnamed Element 2",
+        "name": "Wall 1.5",
+        "width": 350,
+        "height": 50,
+        "x": 1050,
+        "y": 900,
+        "color": "#323232",
+        "alpha": 1,
+        "shape": "rect",
+        "image": null,
+        "imageName": null
+    },
+    {
+        "name": "Wall 2",
         "width": 50,
         "height": 600,
         "x": 1400,
@@ -37,10 +49,10 @@
         "imageName": null
     },
     {
-        "name": "Unnamed Element 3",
+        "name": "Box 1",
         "width": 50,
         "height": 50,
-        "x": 750,
+        "x": 1000,
         "y": 600,
         "color": "#c8c8c8",
         "alpha": 1,
@@ -49,10 +61,10 @@
         "imageName": null
     },
     {
-        "name": "Unnamed Element 3.5",
+        "name": "Box 2",
         "width": 50,
         "height": 50,
-        "x": 850,
+        "x": 1150,
         "y": 600,
         "color": "#c8c8c8",
         "alpha": 1,
@@ -61,7 +73,7 @@
         "imageName": null
     },
     {
-        "name": "Unnamed Element 4",
+        "name": "End",
         "width": 50,
         "height": 50,
         "x": 1050,
@@ -73,10 +85,10 @@
         "imageName": null
     },
     {
-        "name": "Unnamed Element 5",
+        "name": "Start",
         "width": 50,
         "height": 50,
-        "x": 1050,
+        "x": 750,
         "y": 800,
         "color": "rgba(0, 0, 255, 1)",
         "alpha": 1,

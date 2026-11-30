@@ -1,14 +1,19 @@
 const config = {
     PLAYER_SIZE: 32,
     PLAYER_MAX_RANGE: 200,
-    PLAYER_INV_MASS: 1, // 1/mass
-    PLAYER_ELASTICITY: 0.5, 
+    PLAYER_MASS: 10,
+    PLAYER_ELASTICITY: 0.2, 
 
-    WALL_INV_MASS: 0, // 1/mass
-    WALL_ELASTICITY: 1, // perfectly elastic
 
-    BOX_INV_MASS: 0.1, // 1/mass
+    WALL_MASS: Infinity,
+    WALL_ELASTICITY: 0, // perfectly inelastic
+    WALL_FRICTION: 1,
+    WALL_STATIC_FRICTION: 0,
+
+    BOX_MASS: 10,
     BOX_ELASTICITY: 0.5, // mostly elastic
+    BOX_FRICTION: 0.008,
+    BOX_STATIC_FRICTION: 0,
 
     END_LVL_SIZE: 32,
 
@@ -17,13 +22,12 @@ const config = {
     LEFT_KEYS : ['ArrowLeft', 'A', 'a'],
     RIGHT_KEYS : ['ArrowRight', 'D', 'd'],
     
-    GROUND_FRICTION: 0.9,
-    GRAVITY_ACCEL: 1500,
+    GRAVITY_ACCEL: 2,
     
     MAX_DELTA_TIME: 0.05, // 20 fps cap
 
     DEBUG_SHOW_START: true,
-    DEBUG_FRAME_STEPPER: true,
+    DEBUG_FRAME_STEPPER: false,
     DEBUG_FRAME_STEPPER_SPEED: 1/30, // 1 / fps
 }
 

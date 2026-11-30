@@ -1,13 +1,9 @@
+import type Matter from "matter-js";
 import { alternative_colors, config, level_colors, textures } from "./config";
-import { Box, EndLvl, StartLvl, Wall } from "./level";
-import { player, Player } from "./player";
+import type { EndLvl, StartLvl } from "./level";
+import type { RenderRect } from "./modules/types";
+import { Camera } from "./camera";
 
-const camera = {
-    x: 1000,
-    y: 500,
-    r: 0,
-    zoom: 1
-}
 
 const patterns: { [key: string]: CanvasPattern | null } = {};
 const sprites: { [key: string]: HTMLImageElement } = {};
@@ -21,34 +17,29 @@ export function addSprite(ctx: CanvasRenderingContext2D, name: string, img: HTML
 }
 
 // This does not just help draw boxes, but rotated rects
-function drawBox(ctx: CanvasRenderingContext2D, box: Box, textureName: string, alternativeColor: string) {
-    const cx = box.x + box.w / 2;
-    const cy = box.y + box.h / 2;
-    ctx.translate(cx, cy);
-    ctx.rotate(box.r);
-    ctx.translate(-cx, -cy);
-    
-    renderTexture(ctx, textureName, alternativeColor, box.x, box.y, box.w, box.h);
-    ctx.translate(cx, cy);
-    ctx.rotate(-box.r);
-    ctx.translate(-cx, -cy);
+function drawBox(ctx: CanvasRenderingContext2D, rect: RenderRect, textureName: string, alternativeColor: string) {
+    ctx.save();
+    ctx.translate(rect.body.position.x, rect.body.position.y);
+    ctx.rotate(rect.body.angle);
+    renderTexture(ctx, textureName, alternativeColor, -rect.width / 2, -rect.height / 2, rect.width, rect.height);
+    ctx.restore();
 }
-// circles DO NOT CHANGE when they rotate
-function drawCircle(ctx: CanvasRenderingContext2D, circle: Player, textureName: string, alternativeColor: string) {
+
+function drawCircle(ctx: CanvasRenderingContext2D, body: Matter.Body, radius: number, textureName: string, alternativeColor: string) {
     ctx.save()
-    ctx.translate(circle.x, circle.y);
-    ctx.rotate(circle.r);
+    ctx.translate(body.position.x, body.position.y);
+    ctx.rotate(body.angle);
     // should probably make a seperate function for drawing textures, but its fine
     const sprite = sprites[textureName];
 
     ctx.fillStyle = alternativeColor || "magenta";
     ctx.beginPath();
-    ctx.arc(0, 0, circle.radius, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
 
     if (sprite) {
         ctx.clip(); // clip texture to a circle
-        const diameter = circle.radius * 2;
-        ctx.drawImage(sprite, -circle.radius, -circle.radius, diameter, diameter);
+        const diameter = radius * 2;
+        ctx.drawImage(sprite, -radius, -radius, diameter, diameter);
     } else {
         ctx.fill();
     }
@@ -56,8 +47,8 @@ function drawCircle(ctx: CanvasRenderingContext2D, circle: Player, textureName: 
     ctx.restore()
 }
 
-function renderPlayer(ctx: CanvasRenderingContext2D, player: Player, walls: Wall[]) {
-    drawCircle(ctx, player, textures.PLAYER.src, alternative_colors.PLAYER);
+function renderPlayer(ctx: CanvasRenderingContext2D, player: Matter.Body) {
+    drawCircle(ctx, player, config.PLAYER_SIZE/2,textures.PLAYER.src, alternative_colors.PLAYER);
 }
 function renderEnd(ctx: CanvasRenderingContext2D, endLvl: EndLvl) {
     ctx.fillStyle = patterns[textures.END_LVL.src] || alternative_colors.END_LVL;
@@ -85,19 +76,19 @@ function renderTexture(ctx: CanvasRenderingContext2D, textureName: string, alter
     ctx.drawImage(img, x, y, w, h);
 }
 
-function renderBoxes(ctx: CanvasRenderingContext2D, boxes: Box[]) {
+function renderBoxes(ctx: CanvasRenderingContext2D, boxes: RenderRect[]) {
     for (const box of boxes) {
         drawBox(ctx, box, textures.BOX.src, alternative_colors.BOX);
     }
 }
 
-function renderWalls(ctx: CanvasRenderingContext2D, walls: Wall[]) {
+function renderWalls(ctx: CanvasRenderingContext2D, walls: RenderRect[]) {
     for (const wall of walls) {
         drawBox(ctx, wall, textures.WALL.src, alternative_colors.WALL);
     }
 }
 
-export function render(ctx: CanvasRenderingContext2D, player: Player, boxes: Box[], walls: Wall[], startLvl: StartLvl, endLvl: EndLvl) {
+export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Matter.Body, boxes: RenderRect[], walls: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
     ctx.save()
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
@@ -123,8 +114,7 @@ export function render(ctx: CanvasRenderingContext2D, player: Player, boxes: Box
     renderWalls(ctx, walls);
 
 
-    
-    renderPlayer(ctx, player, walls);
+    renderPlayer(ctx, player);
     
     
     

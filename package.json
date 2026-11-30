@@ -11,5 +11,9 @@
   "devDependencies": {
     "typescript": "~7.0.2",
     "vite": "^8.3.6"
+  },
+  "dependencies": {
+    "@types/matter-js": "^0.20.2",
+    "matter-js": "^0.20.0"
   }
 }
