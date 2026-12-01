@@ -104,28 +104,29 @@ async function gameLoop(timestamp: number) {
     const deltaTime = config.DEBUG_FRAME_STEPPER ? config.DEBUG_FRAME_STEPPER_SPEED : Math.min((timestamp - lastTime) / 1000, config.MAX_DELTA_TIME);
     lastTime = timestamp;
 
-
-    if (!freezePhysics) {
-        physicsDeltaTimeAccumulator += deltaTime; // accumulate real deltaTime
-        while (physicsDeltaTimeAccumulator >= config.PHYSICS_DELTA_TIME) {
-            world.step(config.PHYSICS_DELTA_TIME);
-            physicsDeltaTimeAccumulator -= config.PHYSICS_DELTA_TIME; // subtract when step
-        }
-        removeDissolvedBoxes(deltaTime); // make animations smooth
-    }
-
-    if (!freezePhysics) playerGrabControls(ctx, boxes);
     if (!freezePhysics) {
         const {success, level:newLevel} = playerLevelControl(endLvl, placeLevel, level);
         level = newLevel;
         freezePhysics = success;
     }
+    if (!freezePhysics) {
+        physicsDeltaTimeAccumulator += deltaTime; // accumulate real deltaTime
+        while (physicsDeltaTimeAccumulator >= config.PHYSICS_DELTA_TIME) {
+            world.step(config.PHYSICS_DELTA_TIME);
+            physicsDeltaTimeAccumulator -= config.PHYSICS_DELTA_TIME; // subtract when step
+            playerGrabControls(ctx, boxes);
+            clearKeyFrameState();
+        }
+        removeDissolvedBoxes(deltaTime); // make animations smooth
+    }
+
+
 
     render(ctx, camera, player, boxes, hazards, walls, startLvl, endLvl)
 
     updateCamera(player, deltaTime, freezePhysics);
 
-    clearKeyFrameState();
+    
 
     //await new Promise(resolve => setTimeout(resolve, 1000)); // yield to event loop
 
