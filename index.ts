@@ -1,11 +1,11 @@
-import Matter from "matter-js";
 import { config, textures  } from "./config";
 import { loadLevel } from "./level";
 import type { EndLvl, StartLvl } from "./level";
 import type { RenderRect } from "./modules/types";
+import { world } from "./modules/physics";
 import { loadTexture } from "./load_texture";
 import { clearKeyFrameState } from "./modules/keys";
-import { latchIndex, latchIndexReduce, player, playerGrabControls, playerLevelControl, selectedBoxIndex } from "./player";
+import { latchIndexReduce, player, playerGrabControls, playerLevelControl, resetPlayer, resetPlayerGrabState } from "./player";
 import { addPattern, addSprite, render } from "./render";
 import { camera, updateCamera } from "./camera";
 import { addRestartButtonListeners, showPlayerDiedUI } from "./ui";
@@ -23,55 +23,57 @@ let endLvl: EndLvl;
 let freezePhysics = false;
 
 let level = 1;
-const pendingDissolves = new Set<Matter.Body>();
+let physicsDeltaTimeAccumulator = 0; // accumulates real delta time until its over PHYSICS_DELTA_TIME (then gets reduced by PHYSICS_DELTA_TIME)
 
 
 
-// init physics
-const engine = Matter.Engine.create();
-engine.gravity.x = 0;
-engine.gravity.y = config.GRAVITY_ACCEL;
+world.on("begin-contact", contact => {
+    const bodyA = contact.getFixtureA().getBody();
+    const bodyB = contact.getFixtureB().getBody();
+    const otherBody = bodyA === player ? bodyB : bodyB === player ? bodyA : null;
+    if (!otherBody) return;
 
-Matter.Events.on(engine, "collisionStart", event => {
-    for (const pair of event.pairs) {
-        let boxBody: Matter.Body | null = null;
-        if (pair.bodyA === player) boxBody = pair.bodyB;
-        else if (pair.bodyB === player) boxBody = pair.bodyA;
+    const box = boxes.find(candidate => candidate.body === otherBody);
+    if (box) {
+        if (box.dissolveProgress === undefined) box.dissolveProgress = 0;
+        return;
+    }
 
-        if (!boxBody) continue;
-
-        const box = boxes.find(candidate => candidate.body === boxBody);
-        if (!box || box.dissolveProgress !== undefined) {
-            const hazard = hazards.find(candidate => candidate.body === boxBody);
-            if (hazard) {
-                showPlayerDiedUI(placeLevel, level);
-                freezePhysics = true;
-            }
-            continue;
-        };
-
-        box.dissolveProgress = 0;
-        pendingDissolves.add(box.body);
+    if (hazards.some(candidate => candidate.body === otherBody)) {
+        showPlayerDiedUI(placeLevel, level);
+        freezePhysics = true;
     }
 });
 
-function resetPlayer() {
-    Matter.Body.setPosition(player, startLvl);
-    Matter.Body.setVelocity(player, { x: 0, y: 0 });
-    Matter.Body.setAngularVelocity(player, 0);
-    Matter.Body.setAngle(player, 0);
-    // SOMEONE PLEASE TELL ME WHY THE PLAYER IS STILL MOVING
-    
+function clearLevelBodies() {
+    for (const rect of [...hazards, ...walls, ...boxes]) {
+        world.destroyBody(rect.body);
+    }
+}
+
+function removeDissolvedBoxes(deltaTime: number) {
+    for (let i = boxes.length - 1; i >= 0; i--) {
+        const box = boxes[i];
+        if (box.dissolveProgress === undefined) continue;
+
+        box.dissolveProgress += deltaTime / config.DISSOLVE_DURATION;
+        if (box.dissolveProgress >= 1) {
+            world.destroyBody(box.body);
+            latchIndexReduce(i);
+            boxes.splice(i, 1);
+        };
+    }
 }
 
 async function placeLevel(level: number) {
     // load level
-    Matter.Composite.clear(engine.world, false, true);
-    ({ hazards, walls, boxes, startLvl, endLvl } = await loadLevel(engine, level));
-    resetPlayer();
+    clearLevelBodies();
+    ({ hazards, walls, boxes, startLvl, endLvl } = await loadLevel(world, level));
+    resetPlayer(startLvl);
+    resetPlayerGrabState();
     camera.x = startLvl.x;
     camera.y = startLvl.y;
-    Matter.Composite.add(engine.world, player);
+    physicsDeltaTimeAccumulator = 0;
     freezePhysics = false;  
     addRestartButtonListeners(placeLevel, level);
 }
@@ -104,24 +106,15 @@ async function gameLoop(timestamp: number) {
 
 
     if (!freezePhysics) {
-        Matter.Engine.update(engine, deltaTime * 1000); // Matter uses ms
-
-        pendingDissolves.clear();
-
-        for (const [i, box] of boxes.entries()) {
-            if (box.dissolveProgress === undefined) continue;
-
-            box.dissolveProgress += deltaTime / config.DISSOLVE_DURATION;
-            if (box.dissolveProgress >= 1) {
-                Matter.Composite.remove(engine.world, box.body);
-                latchIndexReduce(i);
-                boxes.splice(i, 1);
-
-            }
+        physicsDeltaTimeAccumulator += deltaTime; // accumulate real deltaTime
+        while (physicsDeltaTimeAccumulator >= config.PHYSICS_DELTA_TIME) {
+            world.step(config.PHYSICS_DELTA_TIME);
+            physicsDeltaTimeAccumulator -= config.PHYSICS_DELTA_TIME; // subtract when step
         }
+        removeDissolvedBoxes(deltaTime); // make animations smooth
     }
 
-    if (!freezePhysics) playerGrabControls(ctx, boxes, deltaTime);
+    if (!freezePhysics) playerGrabControls(ctx, boxes);
     if (!freezePhysics) {
         const {success, level:newLevel} = playerLevelControl(endLvl, placeLevel, level);
         level = newLevel;
@@ -142,7 +135,3 @@ async function gameLoop(timestamp: number) {
 
 window.addEventListener("load", init);
 if (config.DEBUG_FRAME_STEPPER) window.addEventListener("click", ()=>gameLoop(lastTime));
-
-setInterval(() => {
-    //Matter.Body.setVelocity(player, { x: (Math.random()+0.5)**2*20-10, y: Math.random()*-20 });
-}, 5000);

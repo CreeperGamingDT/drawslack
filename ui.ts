@@ -6,23 +6,29 @@ const restartButton = document.querySelectorAll(".restart-button") as NodeListOf
 const nextLevelUI = document.getElementById("next-level-ui") as HTMLElement;
 const nextLevelButton = document.getElementById("next-level-button") as HTMLButtonElement;
 
+let restartKeyHandler: ((event: KeyboardEvent) => void) | null = null;
+
 export function addRestartButtonListeners(placeLevel: (level: number) => Promise<void>, current_level: number) {
+    if (restartKeyHandler) {
+        window.removeEventListener("keydown", restartKeyHandler); // fixes a bug where the level would reset incorrectly
+    }
+
+    const restart = () => {
+        nextLevelUI.style.display = "none";
+        playerDiedUI.style.display = "none";
+        void placeLevel(current_level);
+    };
+
     restartButton.forEach((button) => {
-        button.onclick = () => {
-            nextLevelUI.style.display = "none";
-            playerDiedUI.style.display = "none";
-            placeLevel(current_level);
-        };
+        button.onclick = restart;
     });
     
-    // keybind
-    window.addEventListener("keydown", (event) => {
-        if (event.key === "r" || event.key === "R") {
-            nextLevelUI.style.display = "none";
-            playerDiedUI.style.display = "none";
-            placeLevel(current_level);
+    restartKeyHandler = (event) => {
+        if (!event.repeat && event.key.toLowerCase() === "r") {
+            restart();
         }
-    });
+    };
+    window.addEventListener("keydown", restartKeyHandler);
 }
 export function showPlayerDiedUI(placeLevel: (level: number) => Promise<void>, current_level: number) {
     playerDiedUI.style.display = "block";

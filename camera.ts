@@ -1,3 +1,6 @@
+import type { Body } from "planck";
+import { bodyPosInPixels, bodyVelocityInPixels } from "./modules/physics";
+
 export type Camera = {
     x: number;
     y: number;
@@ -21,14 +24,16 @@ export const camera = {
     vy: 0
 }
 
-function followPlayer(player: Matter.Body, deltaTime: number, freezePhysics: boolean) {
+function followPlayer(player: Body, deltaTime: number, freezePhysics: boolean) {
+  const playerPos = bodyPosInPixels(player);
+  const playerVel = bodyVelocityInPixels(player);
 
-  let targetX = player.position.x;
-  let targetY = player.position.y;
+  let targetX = playerPos.x;
+  let targetY = playerPos.y;
 
     if (!freezePhysics) {
-        targetX += player.velocity.x * camera.viewAhead;
-        targetY += player.velocity.y * camera.viewAhead;
+        targetX += playerVel.x * camera.viewAhead / 60;
+        targetY += playerVel.y * camera.viewAhead / 60;
     }
 
   // Calculate spring force (pull toward player) + damping force (resistance)
@@ -45,6 +50,6 @@ function followPlayer(player: Matter.Body, deltaTime: number, freezePhysics: boo
 }
 
 
-export function updateCamera(player: Matter.Body, deltaTime: number, freezePhysics: boolean) {
+export function updateCamera(player: Body, deltaTime: number, freezePhysics: boolean) {
     followPlayer(player, deltaTime, freezePhysics);
 }

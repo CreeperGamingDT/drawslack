@@ -1,33 +1,31 @@
+//Note: pixels mean 1/canvas of the canvas (1/1000)
 const config = {
     MAX_LEVELS: 5,
 
     PARRALAX_MULTIPLIER: 0.2,
     PARRALAX_OFFSET_Y: -2200,
 
-    PLAYER_SIZE: 32,
-    PLAYER_MAX_RANGE: 200,
+    PLAYER_SIZE: 32, // pixels
     PLAYER_MASS: 10,
-    PLAYER_ELASTICITY: 0, 
+    PLAYER_ELASTICITY: 0.1, 
     PLAYER_FRICTION: 1,
+    PLAYER_ROLL_DAMPING: 0,
 
-    WALL_MASS: Infinity,
     WALL_ELASTICITY: 0, // perfectly inelastic
     WALL_FRICTION: 1,
-    WALL_STATIC_FRICTION: 0,
 
     BOX_MASS: 12,
     BOX_ELASTICITY: 0.5, // mostly elastic
-    BOX_FRICTION: 0.001,
-    BOX_STATIC_FRICTION: 0,
+    BOX_FRICTION: 0.1,
 
     SELECT_BOX_COLOR: "rgb(255, 255, 0)",
-    SELECT_BOX_LINE_WIDTH: 2,
+    SELECT_BOX_LINE_WIDTH: 2, // pixels
 
     ATTACHED_BOX_LINE_COLOR: "rgb(255, 255, 0)",
-    ATTACHED_BOX_LINE_WIDTH: 3,
+    ATTACHED_BOX_LINE_WIDTH: 3, // pixels
 
     LATCH_MAX_DISTANCE: 500,
-    LATCH_BOX_SPEED: 0.06,
+    LATCH_BOX_ACCELERATION: 30,
 
     DISSOLVE_DURATION: 0.35,
 
@@ -38,7 +36,9 @@ const config = {
     LEFT_KEYS : ['ArrowLeft', 'A', 'a'],
     RIGHT_KEYS : ['ArrowRight', 'D', 'd'],
     
-    GRAVITY_ACCEL: 1.5,
+    PIXELS_PER_METER: 50,
+    GRAVITY_ACCEL: 12,
+    PHYSICS_DELTA_TIME: 1 / 60,
     
     MAX_DELTA_TIME: 1 / 30, // 30 fps cap
 
@@ -71,9 +71,9 @@ const textures = {
         scale: 0.05,
     },
     END_LVL: {
-        src: "textures/end_lvl.png",
+        src: "textures/end.png",
         repeat: false,
-        scale: 1,
+        scale: 0.05,
     },
     BACKGROUND: {
         src: "textures/background.png",

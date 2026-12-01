@@ -1,4 +1,4 @@
-import type Matter from "matter-js";
+import type { Body } from "planck";
 
 export type Rect = {
     x: number;
@@ -8,7 +8,7 @@ export type Rect = {
 };
 
 export type RenderRect = {
-    body: Matter.Body;
+    body: Body;
     width: number;
     height: number;
     dissolveProgress?: number;

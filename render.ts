@@ -1,4 +1,4 @@
-import type Matter from "matter-js";
+import type { Body } from "planck";
 import { alternative_colors, config, level_colors, textures } from "./config";
 import type { EndLvl, StartLvl } from "./level";
 import type { RenderRect } from "./modules/types";
@@ -6,6 +6,7 @@ import { camera, Camera } from "./camera";
 import { mouse } from "./modules/keys";
 import { mouseToWorldPos } from "./mouse_to_world";
 import { latchIndex, selectedBoxIndex } from "./player";
+import { bodyPosInPixels } from "./modules/physics";
 
 
 const patterns: { [key: string]: CanvasPattern | null } = {};
@@ -24,8 +25,9 @@ export function addSprite(ctx: CanvasRenderingContext2D, name: string, img: HTML
 // This does not just help draw boxes, but rotated rects
 function drawBox(ctx: CanvasRenderingContext2D, rect: RenderRect, textureName: string, alternativeColor: string, options?: { strokeStyle?: string; lineWidth?: number }) {
     ctx.save();
-    ctx.translate(rect.body.position.x, rect.body.position.y);
-    ctx.rotate(rect.body.angle);
+    const pos = bodyPosInPixels(rect.body);
+    ctx.translate(pos.x, pos.y);
+    ctx.rotate(rect.body.getAngle());
     if (rect.dissolveProgress !== undefined) {
         ctx.globalAlpha = 1 - rect.dissolveProgress;
     }
@@ -44,10 +46,11 @@ function drawBox(ctx: CanvasRenderingContext2D, rect: RenderRect, textureName: s
     ctx.restore();
 }
 
-function drawCircle(ctx: CanvasRenderingContext2D, body: Matter.Body, radius: number, textureName: string, alternativeColor: string) {
+function drawCircle(ctx: CanvasRenderingContext2D, body: Body, radius: number, textureName: string, alternativeColor: string) {
     ctx.save()
-    ctx.translate(body.position.x, body.position.y);
-    ctx.rotate(body.angle);
+    const pos = bodyPosInPixels(body);
+    ctx.translate(pos.x, pos.y);
+    ctx.rotate(body.getAngle());
     // should probably make a seperate function for drawing textures, but its fine
     const sprite = sprites[textureName];
 
@@ -66,17 +69,19 @@ function drawCircle(ctx: CanvasRenderingContext2D, body: Matter.Body, radius: nu
     ctx.restore()
 }
 
-function renderPlayer(ctx: CanvasRenderingContext2D, player: Matter.Body) {
+function renderPlayer(ctx: CanvasRenderingContext2D, player: Body) {
     drawCircle(ctx, player, config.PLAYER_SIZE/2,textures.PLAYER.src, alternative_colors.PLAYER);
 }
 function renderEnd(ctx: CanvasRenderingContext2D, endLvl: EndLvl) {
-    ctx.fillStyle = patterns[textures.END_LVL.src] || alternative_colors.END_LVL;
-    ctx.fillRect(
+    renderTexture(
+        ctx, 
+        textures.END_LVL.src,
+        alternative_colors.END_LVL,
         endLvl.x - config.END_LVL_SIZE / 2,
         endLvl.y - config.END_LVL_SIZE / 2,
         config.END_LVL_SIZE,
         config.END_LVL_SIZE
-    );
+    )
 }
 
 function renderTexture(ctx: CanvasRenderingContext2D, textureName: string, alternativeColor: string, x: number, y: number, w: number, h: number) {
@@ -109,14 +114,20 @@ function renderBoxes(ctx: CanvasRenderingContext2D, boxes: RenderRect[]) {
         });
     }
 }
-function renderAttachedBox(ctx: CanvasRenderingContext2D, box: RenderRect, player: Matter.Body) {
+function renderAttachedBox(ctx: CanvasRenderingContext2D, box: RenderRect, player: Body) {
+    const playerPos = bodyPosInPixels(player);
+    const boxPos = bodyPosInPixels(box.body);
+
     ctx.save();
+
     ctx.strokeStyle = config.ATTACHED_BOX_LINE_COLOR;
     ctx.lineWidth = config.ATTACHED_BOX_LINE_WIDTH;
+
     ctx.beginPath();
-    ctx.moveTo(player.position.x, player.position.y);
-    ctx.lineTo(box.body.position.x, box.body.position.y);
+    ctx.moveTo(playerPos.x, playerPos.y);
+    ctx.lineTo(boxPos.x, boxPos.y);
     ctx.stroke();
+
     ctx.restore();
 }
 
@@ -126,7 +137,7 @@ function renderWalls(ctx: CanvasRenderingContext2D, walls: RenderRect[]) {
     }
 }
 
-export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Matter.Body, boxes: RenderRect[], hazards: RenderRect[], walls: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
+export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Body, boxes: RenderRect[], hazards: RenderRect[], walls: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
     ctx.save()
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     //draw bg
