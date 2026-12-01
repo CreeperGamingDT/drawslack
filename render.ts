@@ -11,8 +11,10 @@ import { latchIndex, selectedBoxIndex } from "./player";
 const patterns: { [key: string]: CanvasPattern | null } = {};
 const sprites: { [key: string]: HTMLImageElement } = {};
 
-export function addPattern(ctx: CanvasRenderingContext2D, name: string, img: HTMLImageElement) {
-    patterns[name] = ctx.createPattern(img, "repeat");
+export function addPattern(ctx: CanvasRenderingContext2D, name: string, img: HTMLImageElement, scale: number) {
+    const pattern = ctx.createPattern(img, "repeat");
+    pattern?.setTransform(new DOMMatrix().scale(scale));
+    patterns[name] = pattern;
 }
 
 export function addSprite(ctx: CanvasRenderingContext2D, name: string, img: HTMLImageElement) {

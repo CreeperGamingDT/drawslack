@@ -88,7 +88,7 @@ async function init() {
         if (!texture.repeat) 
             addSprite(ctx, texture.src, textureImg);
         else
-            addPattern(ctx, texture.src, textureImg);
+            addPattern(ctx, texture.src, textureImg, texture.scale);
         } catch (error) {
             console.warn(`Failed to load texture: ${texture}`, error);
         }

@@ -53,26 +53,32 @@ const textures = {
     PLAYER: {
         src: "textures/player.png",
         repeat: false,
+        scale: 1,
     },
     WALL: {
         src: "textures/wall.png",
         repeat: "repeat",
+        scale: 0.2,
     },
     BOX: {
         src: "textures/box.png",
         repeat: false,
+        scale: 1,
     },
     HAZARD: {
         src: "textures/hazard.png",
         repeat: "repeat",
+        scale: 0.05,
     },
     END_LVL: {
         src: "textures/end_lvl.png",
         repeat: false,
+        scale: 1,
     },
     BACKGROUND: {
         src: "textures/background.png",
         repeat: "repeat",
+        scale: 1,
     }
 }
 const alternative_colors = {
