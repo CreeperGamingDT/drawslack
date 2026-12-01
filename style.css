@@ -28,5 +28,30 @@ canvas {
         width:calc(100% - 8px);
         height:calc(100% - 8px);
         top:calc(-100% - 8px) ;
-
+        -webkit-user-select: none; /* Safari */
+        user-select: none;         /* Standard*/
+}
+#restart-ui {
+        position: absolute;
+        top: 0;
+        right: 0;
+}
+#player-died-ui {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        
+}
+#next-level-ui {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+}
+#next-level-button {
+        width: 100%;
+}
+.restart-button {
+        width: 100%;
 }

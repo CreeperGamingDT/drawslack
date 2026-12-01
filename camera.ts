@@ -14,17 +14,22 @@ export const camera = {
     y: 500,
     r: 0,
     zoom: 1,
-    stiffness: 10,
-    damping: 10,
-    viewAhead: 20,
+    stiffness: 100,
+    damping: 100,
+    viewAhead: 50,
     vx: 0,
     vy: 0
 }
 
-function followPlayer(player: Matter.Body, deltaTime: number) {
+function followPlayer(player: Matter.Body, deltaTime: number, freezePhysics: boolean) {
 
-  const targetX = player.position.x + player.velocity.x * camera.viewAhead;
-  const targetY = player.position.y + player.velocity.y * camera.viewAhead;
+  let targetX = player.position.x;
+  let targetY = player.position.y;
+
+    if (!freezePhysics) {
+        targetX += player.velocity.x * camera.viewAhead;
+        targetY += player.velocity.y * camera.viewAhead;
+    }
 
   // Calculate spring force (pull toward player) + damping force (resistance)
   const forceX = (targetX - camera.x) * camera.stiffness - camera.vx * camera.damping;
@@ -40,6 +45,6 @@ function followPlayer(player: Matter.Body, deltaTime: number) {
 }
 
 
-export function updateCamera(player: Matter.Body, deltaTime: number) {
-    followPlayer(player, deltaTime);
+export function updateCamera(player: Matter.Body, deltaTime: number, freezePhysics: boolean) {
+    followPlayer(player, deltaTime, freezePhysics);
 }

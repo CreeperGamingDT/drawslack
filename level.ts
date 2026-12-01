@@ -40,6 +40,7 @@ async function loadLevel(engine: Matter.Engine, levelID: number) {
 
     let walls: RenderRect[] = [];
     let boxes: RenderRect[] = [];
+    let hazards: RenderRect[] = [];
     let startLvl: StartLvl | null = null;
     let endLvl: EndLvl | null = null;
     levelData.map((obj: LevelObject) => {
@@ -49,7 +50,11 @@ async function loadLevel(engine: Matter.Engine, levelID: number) {
 
         if (checkColor(obj.color, level_colors.WALL)) {
             walls.push(matterAddRect(engine, obj, { mass: config.WALL_MASS, restitution: config.WALL_ELASTICITY, isStatic: true, angle: obj.rotation, friction: config.WALL_FRICTION, frictionStatic: config.WALL_STATIC_FRICTION }));
+        } else if (checkColor(obj.color, level_colors.HAZARD)) {
+            hazards.push(matterAddRect(engine, obj, { mass: config.WALL_MASS, restitution: config.WALL_ELASTICITY, isStatic: true, angle: obj.rotation, friction: config.WALL_FRICTION, frictionStatic: config.WALL_STATIC_FRICTION }));
         } else if (checkColor(obj.color, level_colors.BOX)) {
+            obj.width -= 1 // avoids collision with walls
+            obj.height -= 1 // avoids collision with walls
             boxes.push(matterAddRect(engine, obj, { mass: config.BOX_MASS, restitution: config.BOX_ELASTICITY, friction: config.BOX_FRICTION, frictionStatic: config.BOX_STATIC_FRICTION, angle: obj.rotation }));
         } else if (startLvl === null && checkColor(obj.color, level_colors.START_LVL)) {
             startLvl = getCenter(obj) as StartLvl;
@@ -58,12 +63,12 @@ async function loadLevel(engine: Matter.Engine, levelID: number) {
         }
     });
 
-    console.log(boxes, walls, startLvl, endLvl);
+    console.log(boxes, walls, hazards, startLvl, endLvl);
 
     if (startLvl === null || endLvl === null) {
         throw new Error("Level must have a start and end point.");
     }
 
-    return { boxes, walls, startLvl, endLvl };
+    return { hazards, boxes, walls, startLvl, endLvl };
 }
 export { loadLevel, StartLvl, EndLvl };

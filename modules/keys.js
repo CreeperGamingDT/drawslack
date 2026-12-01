@@ -13,6 +13,8 @@ mouse[2]= false
 mouse.middle = false
 mouse[1] = false
 mouse.any = { held: false, pressed: false, released: false }
+mouse.click = Object.create(null)
+mouse.unclick = Object.create(null)
 
 window.addEventListener("keydown", (event) => {
     const k = event.key.toLowerCase()
@@ -57,6 +59,9 @@ window.addEventListener("mousedown", (event) => {
     mouse[button] = true
     mouse[event.button] = true
     mouse.any.held = true
+    mouse.click[event.button] = true
+    mouse.click[button] = true
+    mouse.click.any = true
 })
 
 window.addEventListener("mouseup", (event) => {
@@ -67,7 +72,19 @@ window.addEventListener("mouseup", (event) => {
     mouse[button] = false
     mouse[event.button] = false
     mouse.any.held = mouse.left || mouse.middle || mouse.right
+    mouse.unclick[event.button] = true
+    mouse.unclick[button] = true
+    mouse.unclick.any = true
 })
+
+mouse.x = 0
+mouse.y = 0
+document.querySelector(".game").addEventListener('mousemove', function(event) {
+    
+    mouse.x = (event.clientX-this.offsetLeft)/this.offsetWidth
+    mouse.y = (event.clientY-this.offsetTop)/this.offsetHeight
+
+});
 
 window.addEventListener("contextmenu", (event) => event.preventDefault())
 
@@ -79,6 +96,8 @@ function clearKeyFrameState() {
     mouse.any.released = false
     for (const k in key.pressed) delete key.pressed[k]
     for (const k in key.released) delete key.released[k]
+    for (const k in mouse.click) delete mouse.click[k]
+    for (const k in mouse.unclick) delete mouse.unclick[k]
 }
 
 export { key, mouse, clearKeyFrameState }

@@ -2,7 +2,10 @@ import type Matter from "matter-js";
 import { alternative_colors, config, level_colors, textures } from "./config";
 import type { EndLvl, StartLvl } from "./level";
 import type { RenderRect } from "./modules/types";
-import { Camera } from "./camera";
+import { camera, Camera } from "./camera";
+import { mouse } from "./modules/keys";
+import { mouseToWorldPos } from "./mouse_to_world";
+import { latchIndex, selectedBoxIndex } from "./player";
 
 
 const patterns: { [key: string]: CanvasPattern | null } = {};
@@ -17,11 +20,25 @@ export function addSprite(ctx: CanvasRenderingContext2D, name: string, img: HTML
 }
 
 // This does not just help draw boxes, but rotated rects
-function drawBox(ctx: CanvasRenderingContext2D, rect: RenderRect, textureName: string, alternativeColor: string) {
+function drawBox(ctx: CanvasRenderingContext2D, rect: RenderRect, textureName: string, alternativeColor: string, options?: { strokeStyle?: string; lineWidth?: number }) {
     ctx.save();
     ctx.translate(rect.body.position.x, rect.body.position.y);
     ctx.rotate(rect.body.angle);
+    if (rect.dissolveProgress !== undefined) {
+        ctx.globalAlpha = 1 - rect.dissolveProgress;
+    }
     renderTexture(ctx, textureName, alternativeColor, -rect.width / 2, -rect.height / 2, rect.width, rect.height);
+    if (options) {
+        if (options.strokeStyle) {
+            ctx.strokeStyle = options.strokeStyle;
+        }
+        if (options.lineWidth) {
+            ctx.lineWidth = options.lineWidth;
+        }
+        if (options.strokeStyle && options.lineWidth) {
+            ctx.strokeRect(-rect.width / 2, -rect.height / 2, rect.width, rect.height);
+        }
+    }
     ctx.restore();
 }
 
@@ -76,10 +93,29 @@ function renderTexture(ctx: CanvasRenderingContext2D, textureName: string, alter
     ctx.drawImage(img, x, y, w, h);
 }
 
-function renderBoxes(ctx: CanvasRenderingContext2D, boxes: RenderRect[]) {
-    for (const box of boxes) {
-        drawBox(ctx, box, textures.BOX.src, alternative_colors.BOX);
+function renderHazards(ctx: CanvasRenderingContext2D, hazards: RenderRect[]) {
+    for (const hazard of hazards) {
+        drawBox(ctx, hazard, textures.HAZARD.src, alternative_colors.HAZARD);
     }
+}
+
+function renderBoxes(ctx: CanvasRenderingContext2D, boxes: RenderRect[]) {
+    for (const [i, box] of boxes.entries()) {
+        drawBox(ctx, box, textures.BOX.src, alternative_colors.BOX, {
+            strokeStyle: i === selectedBoxIndex ? config.SELECT_BOX_COLOR : undefined,
+            lineWidth: i === selectedBoxIndex ? config.SELECT_BOX_LINE_WIDTH : undefined
+        });
+    }
+}
+function renderAttachedBox(ctx: CanvasRenderingContext2D, box: RenderRect, player: Matter.Body) {
+    ctx.save();
+    ctx.strokeStyle = config.ATTACHED_BOX_LINE_COLOR;
+    ctx.lineWidth = config.ATTACHED_BOX_LINE_WIDTH;
+    ctx.beginPath();
+    ctx.moveTo(player.position.x, player.position.y);
+    ctx.lineTo(box.body.position.x, box.body.position.y);
+    ctx.stroke();
+    ctx.restore();
 }
 
 function renderWalls(ctx: CanvasRenderingContext2D, walls: RenderRect[]) {
@@ -88,9 +124,15 @@ function renderWalls(ctx: CanvasRenderingContext2D, walls: RenderRect[]) {
     }
 }
 
-export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Matter.Body, boxes: RenderRect[], walls: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
+export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Matter.Body, boxes: RenderRect[], hazards: RenderRect[], walls: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
     ctx.save()
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    //draw bg
+    ctx.fillStyle = patterns[textures.BACKGROUND.src] || alternative_colors.BACKGROUND;
+    ctx.save()
+    ctx.translate(camera.x*config.PARRALAX_MULTIPLIER, config.PARRALAX_OFFSET_Y);
+    ctx.fillRect(-camera.x*config.PARRALAX_MULTIPLIER, -config.PARRALAX_OFFSET_Y, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore()
 
     ctx.translate(ctx.canvas.width/2, ctx.canvas.height/2);
     ctx.rotate(-camera.r);
@@ -110,18 +152,19 @@ export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Ma
     }
     renderEnd(ctx, endLvl);
     
+    if (latchIndex !== -1) renderAttachedBox(ctx, boxes[latchIndex], player);
     renderBoxes(ctx, boxes);
+    renderHazards(ctx, hazards);
     renderWalls(ctx, walls);
 
 
     renderPlayer(ctx, player);
-    
-    
-    
-    ////console.log("Rendering player: ", player, "Platforms: ", platforms, "Walls: ", walls, "Start Level: ", startLvl, "End Level: ", endLvl);
 
-
-    
+    if (config.DEBUG_SHOW_MOUSE) {
+        ctx.fillStyle = "white";
+        const mouseToWorld = mouseToWorldPos(ctx.canvas, mouse, camera);
+        ctx.fillRect(mouseToWorld.x, mouseToWorld.y, 10, 10); // draw a pixel at the origin (0,0) for debugging
+    }
 
     //move everything to the center of the screen (camera)
     ctx.restore();

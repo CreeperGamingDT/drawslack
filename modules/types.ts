@@ -11,6 +11,7 @@ export type RenderRect = {
     body: Matter.Body;
     width: number;
     height: number;
+    dissolveProgress?: number;
 };
 
 export type Point = {
