@@ -110,17 +110,18 @@ function removeDissolvedBoxes(deltaTime: number) {
     }
 }
 
-async function placeLevel(level: number) {
+async function placeLevel(clevel: number) {
     // load level
     clearLevelBodies();
-    ({ hazards, walls, boxes, oneWayPlatforms, startLvl, endLvl } = await loadLevel(world, level));
+    ({ hazards, walls, boxes, oneWayPlatforms, startLvl, endLvl } = await loadLevel(world, clevel));
     resetPlayer(startLvl);
     resetPlayerGrabState();
     camera.x = startLvl.x;
     camera.y = startLvl.y;
     physicsDeltaTimeAccumulator = 0;
     freezePhysics = false;  
-    addRestartButtonListeners(placeLevel, level);
+    addRestartButtonListeners(placeLevel, clevel);
+    level = clevel
 }
 
 async function init() {
@@ -183,7 +184,6 @@ async function gameLoop(timestamp: number) {
     //await new Promise(resolve => setTimeout(resolve, 1000)); // yield to event loop
 
     if (!config.DEBUG_FRAME_STEPPER) requestAnimationFrame(gameLoop);
-    console.log(player.getPosition().x)
 }
 
 window.addEventListener("load", init);

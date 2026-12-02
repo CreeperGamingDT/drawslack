@@ -152,8 +152,8 @@ export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Bo
     //draw bg
     ctx.fillStyle = patterns[textures.BACKGROUND.src] || alternative_colors.BACKGROUND;
     ctx.save()
-    ctx.translate(camera.x*config.PARRALAX_MULTIPLIER, config.PARRALAX_OFFSET_Y);
-    ctx.fillRect(-camera.x*config.PARRALAX_MULTIPLIER, -config.PARRALAX_OFFSET_Y, ctx.canvas.width, ctx.canvas.height);
+    ctx.translate(-camera.x*config.PARRALAX_MULTIPLIER, config.PARRALAX_OFFSET_Y);
+    ctx.fillRect(camera.x*config.PARRALAX_MULTIPLIER, -config.PARRALAX_OFFSET_Y, ctx.canvas.width, ctx.canvas.height);
     ctx.restore()
 
     ctx.translate(ctx.canvas.width/2, ctx.canvas.height/2);
