@@ -31,6 +31,29 @@ canvas {
         -webkit-user-select: none; /* Safari */
         user-select: none;         /* Standard*/
 }
+#main-menu-ui {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(92, 92, 92, 0.94);
+        text-align: center;
+}
+#main-menu-ui h1 {
+        margin: 0;
+        font-size: 4rem;
+}
+#start-button {
+        min-width: 180px;
+        padding: 8px 24px;
+        cursor: pointer;
+}
+#main-menu-ui p {
+        margin: 0;
+        font-size: 1.5rem;
+}
 #restart-ui {
         position: absolute;
         top: 0;

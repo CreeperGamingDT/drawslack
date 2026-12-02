@@ -18,6 +18,11 @@
   <div class="game">
   <canvas id="canvas" width="1000" height="1000"></canvas>
   <div id="ui">
+    <div id="main-menu-ui">
+      <h1>Game Title</h1>
+      <button id="start-button">Start</button>
+      <p>Press R to restart level</p>
+    </div>
     <div id="next-level-ui" style="display: none;">
       <h1>Level Complete!</h1>
       <button id="next-level-button">Next Level</button>
@@ -26,7 +31,7 @@
       <h1>Player Died!</h1>
       <button class="restart-button">Restart</button>
     </div>
-    <div id="restart-ui">
+    <div id="restart-ui" style="display: none;">
       <button class="restart-button">Restart</button>
     </div>
   </div>

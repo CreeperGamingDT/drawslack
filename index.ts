@@ -12,8 +12,11 @@ import { addRestartButtonListeners, showPlayerDiedUI } from "./ui";
 
 const c = document.getElementById("canvas") as HTMLCanvasElement;
 const ctx = c.getContext("2d") as CanvasRenderingContext2D;
+const mainMenuUI = document.getElementById("main-menu-ui") as HTMLElement;
+const startButton = document.getElementById("start-button") as HTMLButtonElement;
 
 let lastTime = 0;
+let gameStarted = false;
 
 let boxes: RenderRect[] = [];
 let walls: RenderRect[] = [];
@@ -138,8 +141,15 @@ async function init() {
         }
     }
 
-    // start game loop
-    requestAnimationFrame(gameLoop);
+    // start once the user is ready
+    startButton.onclick = () => {
+        if (gameStarted) return;
+        gameStarted = true;
+        mainMenuUI.style.display = "none";
+        (document.getElementById("restart-ui") as HTMLElement).style.display = "block";
+        lastTime = 0;
+        requestAnimationFrame(gameLoop);
+    };
 }
 
 async function gameLoop(timestamp: number) {
