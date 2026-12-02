@@ -27,7 +27,8 @@ function playerLatchPhysics(box: RenderRect) {
         const directionY = dy / distance;
 
         // decrease force as distance decreases
-        const force = box.body.getMass() * config.LATCH_BOX_ACCELERATION;
+        const playerSpeed = player.getLinearVelocity().lengthSquared();
+        const force = box.body.getMass() * config.LATCH_BOX_ACCELERATION + (playerSpeed * config.LATCH_BOX_PLAYER_SPEED_FACTOR);
         box.body.applyForceToCenter({
             x: directionX * force,
             y: directionY * force,
@@ -60,7 +61,7 @@ function getNearestBoxIndex(ctx: CanvasRenderingContext2D, boxes: RenderRect[]):
                 return { boxIndex, distSquared };
             }
             return nearest;
-        }, { boxIndex: -1, distSquared: config.LATCH_MAX_DISTANCE * config.LATCH_MAX_DISTANCE });
+        }, { boxIndex: -1, distSquared: Infinity });
         return nearestBox.boxIndex;
 }
 export function playerGrabControls(ctx: CanvasRenderingContext2D, boxes: RenderRect[]) {

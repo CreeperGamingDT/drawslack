@@ -133,11 +133,20 @@ function renderAttachedBox(ctx: CanvasRenderingContext2D, box: RenderRect, playe
 
 function renderWalls(ctx: CanvasRenderingContext2D, walls: RenderRect[]) {
     for (const wall of walls) {
-        drawBox(ctx, wall, textures.WALL.src, alternative_colors.WALL);
+        drawBox(ctx, {...wall, width: wall.width + 1, height: wall.height + 1}, textures.WALL.src, alternative_colors.WALL); // add 1 to avoid gaps between walls
     }
 }
 
-export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Body, boxes: RenderRect[], hazards: RenderRect[], walls: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
+function renderOneWayPlatforms(ctx: CanvasRenderingContext2D, platforms: RenderRect[]) {
+    for (const platform of platforms) {
+        drawBox(ctx, platform, textures.ONE_WAY_PLATFORM.src, alternative_colors.ONE_WAY_PLATFORM, {
+            strokeStyle: alternative_colors.ONE_WAY_PLATFORM,
+            lineWidth: 3,
+        });
+    }
+}
+
+export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Body, boxes: RenderRect[], hazards: RenderRect[], walls: RenderRect[], oneWayPlatforms: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
     ctx.save()
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     //draw bg
@@ -168,6 +177,7 @@ export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Bo
     if (latchIndex !== -1) renderAttachedBox(ctx, boxes[latchIndex], player);
     renderBoxes(ctx, boxes);
     renderHazards(ctx, hazards);
+    renderOneWayPlatforms(ctx, oneWayPlatforms);
     renderWalls(ctx, walls);
 
 

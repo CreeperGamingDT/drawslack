@@ -54,6 +54,7 @@ async function loadLevel(world: World, levelID: number) {
     let walls: RenderRect[] = [];
     let boxes: RenderRect[] = [];
     let hazards: RenderRect[] = [];
+    let oneWayPlatforms: RenderRect[] = [];
     let startLvl: StartLvl | null = null;
     let endLvl: EndLvl | null = null;
     levelData.map((obj: LevelObject) => {
@@ -64,6 +65,8 @@ async function loadLevel(world: World, levelID: number) {
             walls.push(addRectToWorld(world, obj, { restitution: config.WALL_ELASTICITY, type: "static", friction: config.WALL_FRICTION }));
         } else if (checkColor(obj.color, level_colors.HAZARD)) {
             hazards.push(addRectToWorld(world, obj, { restitution: config.WALL_ELASTICITY, type: "static", friction: config.WALL_FRICTION }));
+        } else if (checkColor(obj.color, level_colors.ONE_WAY_PLATFORM)) {
+            oneWayPlatforms.push(addRectToWorld(world, obj, { restitution: config.WALL_ELASTICITY, type: "static", friction: config.WALL_FRICTION }));
         } else if (checkColor(obj.color, level_colors.BOX)) {
             obj.width -= 2 // avoids collision with walls
             obj.height -= 2 // avoids collision with walls
@@ -79,6 +82,6 @@ async function loadLevel(world: World, levelID: number) {
         throw new Error("Level must have a start and end point.");
     }
 
-    return { hazards, boxes, walls, startLvl, endLvl };
+    return { hazards, boxes, walls, oneWayPlatforms, startLvl, endLvl };
 }
 export { loadLevel, StartLvl, EndLvl };

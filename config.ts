@@ -1,21 +1,21 @@
 //Note: pixels mean 1/canvas of the canvas (1/1000)
 const config = {
-    MAX_LEVELS: 5,
+    MAX_LEVELS: 11,
 
     PARRALAX_MULTIPLIER: 0.2,
     PARRALAX_OFFSET_Y: -2200,
 
     PLAYER_SIZE: 32, // pixels
     PLAYER_MASS: 10,
-    PLAYER_ELASTICITY: 0.1, 
+    PLAYER_ELASTICITY: 0.3, 
     PLAYER_FRICTION: 1,
-    PLAYER_ROLL_DAMPING: 0,
+    PLAYER_ROLL_DAMPING: 0.3,
 
     WALL_ELASTICITY: 0, // perfectly inelastic
     WALL_FRICTION: 1,
 
     BOX_MASS: 12,
-    BOX_ELASTICITY: 0.5, // mostly elastic
+    BOX_ELASTICITY: 0.2,
     BOX_FRICTION: 0.1,
 
     SELECT_BOX_COLOR: "rgb(255, 255, 0)",
@@ -24,8 +24,8 @@ const config = {
     ATTACHED_BOX_LINE_COLOR: "rgb(255, 255, 0)",
     ATTACHED_BOX_LINE_WIDTH: 3, // pixels
 
-    LATCH_MAX_DISTANCE: 500,
     LATCH_BOX_ACCELERATION: 30,
+    LATCH_BOX_PLAYER_SPEED_FACTOR: 2, // how much the player speed affects the box acceleration
 
     DISSOLVE_DURATION: 0.35,
 
@@ -70,6 +70,11 @@ const textures = {
         repeat: "repeat",
         scale: 0.05,
     },
+    ONE_WAY_PLATFORM: {
+        src: "textures/platform.png",
+        repeat: "repeat",
+        scale: 0.2,
+    },
     END_LVL: {
         src: "textures/end.png",
         repeat: false,
@@ -81,17 +86,29 @@ const textures = {
         scale: 1,
     }
 }
+const categories = {
+    PLAYER: 0x0001, // 1
+    
+    WALL:   0x0002, // 2
+    BOX:    0x0004, // 4
+    HAZARD: 0x0008, // 8
+    END_LVL: 0x0010, // 16
+    
+};
+
 const alternative_colors = {
     PLAYER: "rgb(255, 255, 0)",
     WALL: "rgb(50,50,50)",
     BOX: "rgb(200, 200, 200)",
     END_LVL: "rgb(0,255,0)",
     HAZARD: "rgb(255, 0, 0)",
+    ONE_WAY_PLATFORM: "rgb(255, 128, 0)",
     BACKGROUND: "rgb(179, 255, 245)",
 }
 const level_colors = {
     WALL: "rgb(50,50,50)",
     BOX: "rgb(200, 200, 200)",
+    ONE_WAY_PLATFORM: "rgb(255, 128, 0)",
     START_LVL: "rgb(0, 0, 255)",
     END_LVL: "rgb(0,255,0)",
     HAZARD: "rgb(255, 0, 0)",

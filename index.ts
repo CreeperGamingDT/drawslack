@@ -2,7 +2,7 @@ import { config, textures  } from "./config";
 import { loadLevel } from "./level";
 import type { EndLvl, StartLvl } from "./level";
 import type { RenderRect } from "./modules/types";
-import { world } from "./modules/physics";
+import { bodyPosInPixels, world } from "./modules/physics";
 import { loadTexture } from "./load_texture";
 import { clearKeyFrameState } from "./modules/keys";
 import { latchIndexReduce, player, playerGrabControls, playerLevelControl, resetPlayer, resetPlayerGrabState } from "./player";
@@ -18,6 +18,7 @@ let lastTime = 0;
 let boxes: RenderRect[] = [];
 let walls: RenderRect[] = [];
 let hazards: RenderRect[] = [];
+let oneWayPlatforms: RenderRect[] = [];
 let startLvl: StartLvl;
 let endLvl: EndLvl;
 let freezePhysics = false;
@@ -26,7 +27,7 @@ let level = 1;
 let physicsDeltaTimeAccumulator = 0; // accumulates real delta time until its over PHYSICS_DELTA_TIME (then gets reduced by PHYSICS_DELTA_TIME)
 
 
-
+// Dissolve boxes on player touch
 world.on("begin-contact", contact => {
     const bodyA = contact.getFixtureA().getBody();
     const bodyB = contact.getFixtureB().getBody();
@@ -45,8 +46,49 @@ world.on("begin-contact", contact => {
     }
 });
 
+// One-way platform collision handling
+world.on("pre-solve", contact => {
+    const bodyA = contact.getFixtureA().getBody();
+    const bodyB = contact.getFixtureB().getBody();
+
+    // check if this contact involves a platform
+    const platform = oneWayPlatforms.find(candidate => candidate.body === bodyA || candidate.body === bodyB);
+    if (!platform) return;
+
+    const otherBody = bodyA === platform.body ? bodyB : bodyA;
+    
+    // skip non-player and boxes (so skip walls and hazards)
+    const box = boxes.find(candidate => candidate.body === otherBody);
+    if (otherBody !== player && !box) return;
+    
+    // Optimization: Precompute sin and cos
+    const platformAngle = platform.body.getAngle();
+    const otherBodyAngle = otherBody.getAngle();
+    const sin = Math.sin(platformAngle);
+    const cos = Math.cos(platformAngle);
+
+    const platformPos = bodyPosInPixels(platform.body);
+    const otherBodyPos = bodyPosInPixels(otherBody);
+    const dxAngle = otherBodyAngle - platformAngle;
+    const dx = otherBodyPos.x - platformPos.x;
+    const dy = otherBodyPos.y - platformPos.y;
+
+    // convert to otherBodys local coords
+    const otherBodyLocalY = -sin * dx + cos * dy;
+    const velocity = otherBody.getLinearVelocity();
+    const otherBodyLocalVelocityY = -sin * velocity.x + cos * velocity.y;
+    const halfExtent = box ? 
+            Math.abs(Math.sin(dxAngle)) * box.width / 2 + Math.abs(Math.cos(dxAngle)) * box.height / 2 // is box
+            : config.PLAYER_SIZE / 2; // is player
+    
+    // disable contact if body is below
+    if (otherBodyLocalY + halfExtent > -platform.height / 2 && otherBodyLocalVelocityY < 0) {
+        contact.setEnabled(false); // resets after each step     
+    }
+});
+
 function clearLevelBodies() {
-    for (const rect of [...hazards, ...walls, ...boxes]) {
+    for (const rect of [...hazards, ...walls, ...oneWayPlatforms, ...boxes]) {
         world.destroyBody(rect.body);
     }
 }
@@ -68,7 +110,7 @@ function removeDissolvedBoxes(deltaTime: number) {
 async function placeLevel(level: number) {
     // load level
     clearLevelBodies();
-    ({ hazards, walls, boxes, startLvl, endLvl } = await loadLevel(world, level));
+    ({ hazards, walls, boxes, oneWayPlatforms, startLvl, endLvl } = await loadLevel(world, level));
     resetPlayer(startLvl);
     resetPlayerGrabState();
     camera.x = startLvl.x;
@@ -122,7 +164,7 @@ async function gameLoop(timestamp: number) {
 
 
 
-    render(ctx, camera, player, boxes, hazards, walls, startLvl, endLvl)
+    render(ctx, camera, player, boxes, hazards, walls, oneWayPlatforms, startLvl, endLvl)
 
     updateCamera(player, deltaTime, freezePhysics);
 
@@ -131,7 +173,7 @@ async function gameLoop(timestamp: number) {
     //await new Promise(resolve => setTimeout(resolve, 1000)); // yield to event loop
 
     if (!config.DEBUG_FRAME_STEPPER) requestAnimationFrame(gameLoop);
-
+    console.log(player.getPosition().x)
 }
 
 window.addEventListener("load", init);
