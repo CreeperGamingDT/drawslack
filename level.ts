@@ -55,7 +55,7 @@ function addRectToWorld(world: World, obj: LevelObject, options: { type?: BodyTy
 }
 
 async function loadLevel(world: World, levelID: number) {
-    const levelData = await fetch(`levels/${levelID}.json`).then(res => res.json());
+    const levelData: LevelObject[] = await fetch(`${import.meta.env.BASE_URL}levels/${levelID}.json`).then(res => res.json());
 
     let walls: RenderRect[] = [];
     let boxes: RenderRect[] = [];
