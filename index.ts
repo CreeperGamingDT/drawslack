@@ -1,6 +1,6 @@
 import { config, textures  } from "./config";
 import { loadLevel } from "./level";
-import type { EndLvl, StartLvl } from "./level";
+import type { EndLvl, StartLvl, TextObject } from "./level";
 import type { RenderRect } from "./modules/types";
 import { bodyPosInPixels, world } from "./modules/physics";
 import { loadTexture } from "./load_texture";
@@ -24,9 +24,10 @@ let hazards: RenderRect[] = [];
 let oneWayPlatforms: RenderRect[] = [];
 let startLvl: StartLvl;
 let endLvl: EndLvl;
+let textObjects: TextObject[] = [];
 let freezePhysics = false;
 
-let level = 1;
+let level = 13;
 let physicsDeltaTimeAccumulator = 0; // accumulates real delta time until its over PHYSICS_DELTA_TIME (then gets reduced by PHYSICS_DELTA_TIME)
 
 
@@ -113,7 +114,7 @@ function removeDissolvedBoxes(deltaTime: number) {
 async function placeLevel(clevel: number) {
     // load level
     clearLevelBodies();
-    ({ hazards, walls, boxes, oneWayPlatforms, startLvl, endLvl } = await loadLevel(world, clevel));
+    ({ textObjects, hazards, walls, boxes, oneWayPlatforms, startLvl, endLvl } = await loadLevel(world, clevel));
     resetPlayer(startLvl);
     resetPlayerGrabState();
     camera.x = startLvl.x;
@@ -175,7 +176,7 @@ async function gameLoop(timestamp: number) {
 
 
 
-    render(ctx, camera, player, boxes, hazards, walls, oneWayPlatforms, startLvl, endLvl)
+    render(ctx, camera, player, boxes, hazards, walls, oneWayPlatforms, startLvl, endLvl, textObjects);
 
     updateCamera(player, deltaTime, freezePhysics);
 

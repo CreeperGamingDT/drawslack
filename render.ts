@@ -1,6 +1,6 @@
 import type { Body } from "planck";
 import { alternative_colors, config, level_colors, textures } from "./config";
-import type { EndLvl, StartLvl } from "./level";
+import type { EndLvl, StartLvl, TextObject } from "./level";
 import type { RenderRect } from "./modules/types";
 import { camera, Camera } from "./camera";
 import { mouse } from "./modules/keys";
@@ -139,14 +139,25 @@ function renderWalls(ctx: CanvasRenderingContext2D, walls: RenderRect[]) {
 
 function renderOneWayPlatforms(ctx: CanvasRenderingContext2D, platforms: RenderRect[]) {
     for (const platform of platforms) {
-        drawBox(ctx, platform, textures.ONE_WAY_PLATFORM.src, alternative_colors.ONE_WAY_PLATFORM, {
-            strokeStyle: alternative_colors.ONE_WAY_PLATFORM,
-            lineWidth: 3,
-        });
+        drawBox(ctx, platform, textures.ONE_WAY_PLATFORM.src, alternative_colors.ONE_WAY_PLATFORM);
     }
 }
 
-export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Body, boxes: RenderRect[], hazards: RenderRect[], walls: RenderRect[], oneWayPlatforms: RenderRect[], startLvl: StartLvl, endLvl: EndLvl) {
+function renderTextObjects(ctx: CanvasRenderingContext2D, textObjects: TextObject[]) {
+    for (const textObj of textObjects) {
+        ctx.save();
+        // should probably put this in config
+        ctx.fillStyle = "white";
+        ctx.font = "30px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(textObj.text, textObj.startX, textObj.startY);
+        ctx.restore();
+    }
+}
+
+export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Body, boxes: RenderRect[], hazards: RenderRect[], walls: RenderRect[], oneWayPlatforms: RenderRect[], startLvl: StartLvl, endLvl: EndLvl, textObjects: TextObject[]) {
     ctx.save()
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     //draw bg
@@ -182,6 +193,7 @@ export function render(ctx: CanvasRenderingContext2D, camera: Camera, player: Bo
 
 
     renderPlayer(ctx, player);
+    renderTextObjects(ctx, textObjects);
 
     if (config.DEBUG_SHOW_MOUSE) {
         ctx.fillStyle = "white";

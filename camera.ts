@@ -1,5 +1,6 @@
 import type { Body } from "planck";
 import { bodyPosInPixels, bodyVelocityInPixels } from "./modules/physics";
+import { config } from "./config";
 
 export type Camera = {
     x: number;
@@ -32,8 +33,8 @@ function followPlayer(player: Body, deltaTime: number, freezePhysics: boolean) {
   let targetY = playerPos.y;
 
     if (!freezePhysics) {
-        targetX += playerVel.x * camera.viewAhead / 60;
-        targetY += playerVel.y * camera.viewAhead / 60;
+        targetX += playerVel.x * camera.viewAhead * config.PHYSICS_DELTA_TIME;
+        targetY += playerVel.y * camera.viewAhead * config.PHYSICS_DELTA_TIME;
     }
 
   // Calculate spring force (pull toward player) + damping force (resistance)

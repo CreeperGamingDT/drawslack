@@ -1,6 +1,6 @@
 //Note: pixels mean 1/canvas of the canvas (1/1000)
 const config = {
-    MAX_LEVELS: 11,
+    MAX_LEVELS: 13,
 
     PARRALAX_MULTIPLIER: 0.2,
     PARRALAX_OFFSET_Y: -2200,
@@ -40,7 +40,7 @@ const config = {
     GRAVITY_ACCEL: 12,
     PHYSICS_DELTA_TIME: 1 / 60,
     
-    MAX_DELTA_TIME: 1 / 30, // 30 fps cap
+    MAX_DELTA_TIME: 1 / 60, // 60 fps min
 
     DEBUG_SHOW_START: false,
     DEBUG_SHOW_MOUSE: false,
@@ -68,12 +68,12 @@ const textures = {
     HAZARD: {
         src: "textures/hazard.png",
         repeat: "repeat",
-        scale: 0.05,
+        scale: 0.10,
     },
     ONE_WAY_PLATFORM: {
         src: "textures/platform.png",
-        repeat: "repeat",
-        scale: 0.2,
+        repeat: false,
+        scale: 1,
     },
     END_LVL: {
         src: "textures/end.png",
@@ -112,5 +112,6 @@ const level_colors = {
     START_LVL: "rgb(0, 0, 255)",
     END_LVL: "rgb(0,255,0)",
     HAZARD: "rgb(255, 0, 0)",
+    TEXT_OBJECT: "rgb(0, 128, 255)",
 }
 export { config, textures, alternative_colors, level_colors }
