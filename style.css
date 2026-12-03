@@ -48,6 +48,13 @@ canvas {
 #start-button {
         min-width: 180px;
         padding: 8px 24px;
+        margin-bottom: 8px;
+        cursor: pointer;
+}
+#level-select {
+        min-width: 180px;
+        margin: 8px 0 16px;
+        padding: 8px;
         cursor: pointer;
 }
 #main-menu-ui p {

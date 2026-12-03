@@ -9,11 +9,16 @@ import { latchIndexReduce, player, playerGrabControls, playerLevelControl, reset
 import { addPattern, addSprite, render } from "./render";
 import { camera, updateCamera } from "./camera";
 import { addRestartButtonListeners, showPlayerDiedUI } from "./ui";
+import { initLevelSelection } from "./level-selection";
 
 const c = document.getElementById("canvas") as HTMLCanvasElement;
 const ctx = c.getContext("2d") as CanvasRenderingContext2D;
 const mainMenuUI = document.getElementById("main-menu-ui") as HTMLElement;
 const startButton = document.getElementById("start-button") as HTMLButtonElement;
+const levelSelect = document.getElementById("level-select") as HTMLSelectElement;
+const levelSelection = initLevelSelection(levelSelect, level => {
+    void placeLevel(level);
+});
 
 let lastTime = 0;
 let gameStarted = false;
@@ -27,7 +32,7 @@ let endLvl: EndLvl;
 let textObjects: TextObject[] = [];
 let freezePhysics = false;
 
-let level = 1;
+let level = levelSelection.initLevel;
 let physicsDeltaTimeAccumulator = 0; // accumulates real delta time until its over PHYSICS_DELTA_TIME (then gets reduced by PHYSICS_DELTA_TIME)
 
 
@@ -122,7 +127,8 @@ async function placeLevel(clevel: number) {
     physicsDeltaTimeAccumulator = 0;
     freezePhysics = false;  
     addRestartButtonListeners(placeLevel, clevel);
-    level = clevel
+    level = clevel;
+    levelSelection.recordLevelReached(clevel);
 }
 
 async function init() {
