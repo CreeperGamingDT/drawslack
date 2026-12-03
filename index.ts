@@ -27,7 +27,7 @@ let endLvl: EndLvl;
 let textObjects: TextObject[] = [];
 let freezePhysics = false;
 
-let level = 13;
+let level = 1;
 let physicsDeltaTimeAccumulator = 0; // accumulates real delta time until its over PHYSICS_DELTA_TIME (then gets reduced by PHYSICS_DELTA_TIME)
 
 
