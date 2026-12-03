@@ -44,7 +44,7 @@ window.addEventListener("keyup", (event) => {
 })
 
 //mouse
-function getMouseButtonName(button) {
+function getMouseButtonName(button: number) {
     if (button === 0) return "left"
     if (button === 1) return "middle"
     if (button === 2) return "right"
@@ -77,14 +77,14 @@ window.addEventListener("mouseup", (event) => {
     mouse.unclick.any = true
 })
 
-mouse.x = 0
-mouse.y = 0
-document.querySelector(".game").addEventListener('mousemove', function(event) {
+mouse.x = 0;
+mouse.y = 0;
+((document.querySelector(".game") as HTMLElement).addEventListener('mousemove', function(event: MouseEvent) {
     
     mouse.x = (event.clientX-this.offsetLeft)/this.offsetWidth
     mouse.y = (event.clientY-this.offsetTop)/this.offsetHeight
 
-});
+}));
 
 window.addEventListener("contextmenu", (event) => event.preventDefault())
 

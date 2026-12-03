@@ -1,5 +1,5 @@
 // Uses DOM (how css handles colors) to compare colors (changes all colors to rgb format)
-function areColorsEqualDom(color1, color2) {
+function areColorsEqualDom(color1: string, color2: string) {
   const temp = document.createElement('div');
   document.body.appendChild(temp);
 
