@@ -10,6 +10,7 @@ import { addPattern, addSprite, render } from "./render";
 import { camera, updateCamera } from "./camera";
 import { addRestartButtonListeners, showPlayerDiedUI } from "./ui";
 import { initLevelSelection } from "./level-selection";
+import { playLoseSound, playWinSound, startMusic } from "./audio";
 
 const c = document.getElementById("canvas") as HTMLCanvasElement;
 const ctx = c.getContext("2d") as CanvasRenderingContext2D;
@@ -36,20 +37,23 @@ let level = levelSelection.initLevel;
 let physicsDeltaTimeAccumulator = 0; // accumulates real delta time until its over PHYSICS_DELTA_TIME (then gets reduced by PHYSICS_DELTA_TIME)
 
 
-// Dissolve boxes on player touch
+// Dissolve boxes on player touch AND destroy player on hazard touch
 world.on("begin-contact", contact => {
     const bodyA = contact.getFixtureA().getBody();
     const bodyB = contact.getFixtureB().getBody();
     const otherBody = bodyA === player ? bodyB : bodyB === player ? bodyA : null;
     if (!otherBody) return;
 
+    // dissolve boxes on player touch
     const box = boxes.find(candidate => candidate.body === otherBody);
     if (box) {
         if (box.dissolveProgress === undefined) box.dissolveProgress = 0;
         return;
     }
 
+    // player dies on hazard touch
     if (hazards.some(candidate => candidate.body === otherBody)) {
+        playLoseSound();
         showPlayerDiedUI(placeLevel, level);
         freezePhysics = true;
     }
@@ -149,6 +153,7 @@ async function init() {
         }
     }
 
+
     // start once the user is ready
     startButton.onclick = () => {
         if (gameStarted) return;
@@ -157,6 +162,9 @@ async function init() {
         (document.getElementById("restart-ui") as HTMLElement).style.display = "block";
         lastTime = 0;
         requestAnimationFrame(gameLoop);
+
+        // play music after user interaction because of browser autoplay policy
+        startMusic();
     };
 }
 
@@ -166,6 +174,7 @@ async function gameLoop(timestamp: number) {
 
     if (!freezePhysics) {
         const {success, level:newLevel} = playerLevelControl(endLvl, placeLevel, level);
+        if (success) playWinSound();
         level = newLevel;
         freezePhysics = success;
     }
