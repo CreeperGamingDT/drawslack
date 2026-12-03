@@ -2,7 +2,7 @@
 const config = {
     MAX_LEVELS: 13,
 
-    PARRALAX_MULTIPLIER: 0.2,
+    PARRALAX_MULTIPLIER: 0.05,
     PARRALAX_OFFSET_Y: -2200,
 
     PLAYER_SIZE: 32, // pixels
